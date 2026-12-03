@@ -2,7 +2,7 @@
 // - De pagina zelf: altijd eerst vers van internet, de opgeslagen kopie alleen als je offline bent.
 // - Iconen en overige bestanden: uit de opslag, en op de achtergrond ververst.
 // Bij het ophalen wordt de browsercache overgeslagen, zodat er nooit een oude versie in de opslag belandt.
-const CACHE = 'story-maker-v7';
+const CACHE = 'story-maker-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
@@ -24,6 +24,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     // pagina: netwerk eerst
     e.respondWith(fresh().then(res => {
+      if (res.redirected) return Response.redirect(res.url, 302);          // browser volgt de doorverwijzing zelf
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); }
       return res;
     }).catch(() => caches.match('./')));
